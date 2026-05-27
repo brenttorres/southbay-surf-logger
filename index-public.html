@@ -1,0 +1,2692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>South Bay Surf Log</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --teal:        #00b4aa;
+      --teal-dark:   #007a74;
+      --teal-light:  #4dd8d0;
+      --coral:       #f07258;
+      --coral-hover: #e05e42;
+      --bg:          #edf4f4;
+      --card:        #ffffff;
+      --heading:     #0d2b2a;
+      --body:        #2d4a49;
+      --muted:       #7a9e9d;
+      --border:      #d0e8e6;
+      --input-bg:    #f4fafa;
+      --shadow:      0 2px 16px rgba(0, 90, 85, 0.09);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--body);
+      min-height: 100vh;
+      padding: 0 16px 48px;
+    }
+
+    .container { max-width: 680px; margin: 0 auto; }
+
+    /* ── Hero ── */
+    .hero {
+      background:
+        radial-gradient(ellipse at 8% 70%,  rgba(0, 220, 210, 0.55) 0%, transparent 45%),
+        radial-gradient(ellipse at 90% 15%,  rgba(0, 80,  75,  0.75) 0%, transparent 45%),
+        radial-gradient(ellipse at 55% 90%,  rgba(0, 175, 165, 0.45) 0%, transparent 50%),
+        radial-gradient(ellipse at 72% 42%,  rgba(0, 110, 105, 0.6)  0%, transparent 40%),
+        radial-gradient(ellipse at 30% 30%,  rgba(0, 200, 190, 0.35) 0%, transparent 50%),
+        #009e98;
+      margin: 0 -16px 28px;
+      padding: 44px 28px 52px;
+      border-radius: 0 0 32px 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 60px,
+        rgba(255,255,255,0.018) 60px,
+        rgba(255,255,255,0.018) 61px
+      );
+      pointer-events: none;
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #fff;
+      margin-bottom: 5px;
+      position: relative;
+    }
+
+    .hero .subtitle {
+      color: rgba(255,255,255,0.6);
+      font-size: 0.88rem;
+      position: relative;
+    }
+
+    .hero .datetime {
+      color: rgba(255,255,255,0.85);
+      font-size: 0.82rem;
+      font-weight: 500;
+      margin-top: 6px;
+      letter-spacing: 0.3px;
+      position: relative;
+    }
+
+    .hero .last-updated {
+      color: rgba(255,255,255,0.45);
+      font-size: 0.76rem;
+      margin-top: 3px;
+      position: relative;
+    }
+
+    /* ── Stats ── */
+    .stats {
+      display: grid;
+      gap: 12px;
+    }
+    .stats-top {
+      grid-template-columns: repeat(3, 1fr);
+      margin-bottom: 12px;
+    }
+    .stats-bottom {
+      grid-template-columns: repeat(2, 1fr);
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px 14px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .stat-dual-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+    .stat-dual-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .stat-value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--teal);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stat-value-sub {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .stat-card-spot {
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .stat-card-spot:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.14);
+    }
+    .stat-card-spot:hover .stat-label { color: var(--teal); }
+
+    .stat-rec-card { text-align: left; }
+    .stat-rec-card .stat-label { justify-content: flex-start; margin-bottom: 6px; }
+    .rec-time {
+      font-size: 1.3rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 3px;
+    }
+    .rec-spot {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--heading);
+      margin-bottom: 2px;
+    }
+    .rec-detail {
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .rec-loading { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    /* ── Shared card ── */
+    .swell-card, .forecast-card, .form-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 22px 22px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    /* ── Card header row ── */
+    .swell-header, .forecast-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .swell-header h2, .forecast-header h2 {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 2px;
+    }
+
+    .swell-source {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .forecast-date {
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding-top: 1px;
+    }
+
+    /* ── Current conditions grid ── */
+    .swell-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .swell-stat { text-align: center; }
+
+    .swell-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--heading);
+    }
+
+    .swell-stat-label {
+      font-size: 0.67rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .swell-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .swell-avg { font-size: 0.8rem; color: var(--muted); }
+    .swell-avg span { color: var(--teal-dark); font-weight: 700; }
+    .swell-updated { font-size: 0.7rem; color: var(--muted); }
+
+    .swell-loading { color: var(--muted); font-size: 0.88rem; text-align: center; padding: 22px 0; }
+    .swell-error   { color: #d9534f; font-size: 0.85rem; text-align: center; padding: 16px 0; }
+
+    /* ── Forecast key ── */
+    .forecast-key {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 8px 0 12px;
+    }
+    .fkey-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .fkey-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    /* ── Forecast chart ── */
+    .forecast-stats {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.79rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .forecast-stats strong { color: var(--heading); font-weight: 700; }
+    .forecast-daylight { margin-left: auto; font-size: 0.74rem; }
+
+    .chart-area { display: flex; align-items: stretch; }
+    .chart-yaxis {
+      position: relative;
+      width: 34px;
+      height: 72px;
+      flex-shrink: 0;
+    }
+    .chart-yaxis-label {
+      position: absolute;
+      right: 5px;
+      transform: translateY(-50%);
+      font-size: 0.60rem;
+      color: var(--muted);
+      text-align: right;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .chart-main { flex: 1; min-width: 0; }
+    .chart-svg { width: 100%; height: 72px; display: block; }
+
+    .chart-times { position: relative; height: 20px; margin-top: 4px; }
+
+    .chart-wind { position: relative; height: 18px; margin-top: 3px; margin-bottom: 10px; }
+    .chart-wind-label {
+      position: absolute;
+      transform: translateX(-50%);
+      font-size: 0.64rem;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .chart-time-label {
+      position: absolute;
+      transform: translateX(-50%);
+      font-size: 0.67rem;
+      color: var(--muted);
+      white-space: nowrap;
+      top: 0;
+      font-weight: 500;
+    }
+
+    /* ── Form ── */
+    .form-card h2 {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    .duration-display {
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--teal);
+      min-height: 41px;
+      display: flex;
+      align-items: center;
+    }
+
+    label {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--heading);
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(0,180,170,0.12);
+    }
+
+    input::placeholder, textarea::placeholder { color: #b8d0ce; }
+
+    textarea { resize: vertical; min-height: 72px; }
+    select option { background: #fff; color: var(--heading); }
+
+    /* ── Stars ── */
+    .stars-input { display: flex; gap: 6px; margin-top: 2px; }
+
+    .star-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--border);
+      transition: color 0.1s, transform 0.1s;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .star-btn.active { color: var(--coral); }
+    .star-btn:hover { transform: scale(1.2); }
+
+    /* ── Board picker ── */
+    .board-picker-wrap {
+      position: relative;
+      height: 160px;
+      overflow: hidden;
+      cursor: grab;
+      perspective: 900px;
+      perspective-origin: center center;
+      -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+      mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+    }
+    .board-picker-wrap:active { cursor: grabbing; }
+
+    .board-picker {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+    }
+
+    .board-item {
+      position: absolute;
+      left: -44px;
+      top: -68px;
+      cursor: pointer;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      width: 88px;
+      height: 136px;
+      perspective: 900px;
+      transition: border-color 0.15s;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .board-item:hover      { border-color: var(--teal); }
+    .board-item.selected   { border-color: var(--coral); }
+    .board-item.selected:hover { border-color: var(--coral-hover); }
+
+    .board-flip {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      transform-style: preserve-3d;
+      transition: transform 0.44s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .board-item:hover .board-flip { transform: rotateY(180deg); }
+
+    .board-front,
+    .board-back {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 10px 8px 8px;
+      border-radius: 12px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .board-front {
+      background: var(--input-bg);
+      color: var(--muted);
+    }
+
+    .board-item.selected .board-front {
+      background: rgba(240, 114, 88, 0.08);
+      color: var(--coral);
+    }
+
+    .board-back {
+      background: var(--teal);
+      color: #fff;
+      transform: rotateY(180deg);
+      gap: 7px;
+      padding: 10px;
+    }
+
+    .board-item.selected .board-back { background: var(--coral); }
+
+    .board-back-name {
+      font-size: 0.54rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      opacity: 0.78;
+    }
+
+    .board-back-tip {
+      font-size: 0.63rem;
+      font-weight: 500;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .board-size {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      line-height: 1;
+      color: inherit;
+    }
+
+    .board-label {
+      font-size: 0.57rem;
+      font-weight: 600;
+      text-align: center;
+      letter-spacing: 0.2px;
+      line-height: 1.3;
+      max-width: 74px;
+      color: inherit;
+      opacity: 0.85;
+    }
+
+    /* ── Submit ── */
+    .submit-btn {
+      margin-top: 20px;
+      width: 100%;
+      background: var(--coral);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .submit-btn:hover { background: var(--coral-hover); }
+    .submit-btn:active { transform: scale(0.99); }
+    .submit-btn:disabled { opacity: 0.55; cursor: default; }
+
+    /* ── Sessions ── */
+    .sessions-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .sessions-header h2 {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 0;
+      font-size: 0.9rem;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .session-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: start;
+      box-shadow: var(--shadow);
+    }
+
+    .session-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .session-spot {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--heading);
+    }
+
+    .session-stars { color: var(--coral); font-size: 0.88rem; letter-spacing: 1px; }
+
+    .session-meta {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      color: var(--teal-dark);
+      background: #dff5f3;
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-weight: 600;
+    }
+
+    .session-date {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .session-swell {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    .session-notes {
+      margin-top: 7px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: var(--border);
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 4px 6px;
+      border-radius: 6px;
+      transition: color 0.15s, background 0.15s;
+      line-height: 1;
+    }
+
+    .delete-btn:hover { color: #d9534f; background: #fef2f2; }
+
+    /* ── Day nav ── */
+    .day-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .day-btn {
+      background: none;
+      border: 1.5px solid var(--border);
+      color: var(--teal);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .day-btn:hover:not(:disabled) { background: #e6f7f6; border-color: var(--teal); }
+    .day-btn:disabled { opacity: 0.28; cursor: default; }
+
+    .day-nav-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--heading);
+      min-width: 82px;
+      text-align: center;
+    }
+
+    .today-btn {
+      background: none;
+      border: 1.5px solid var(--border);
+      color: var(--teal);
+      border-radius: 8px;
+      padding: 0 10px;
+      height: 28px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    .today-btn:hover { background: #e6f7f6; border-color: var(--teal); }
+    .today-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+    /* ── Best window ── */
+    .best-window {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, rgba(0,180,170,0.07) 0%, rgba(240,114,88,0.07) 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-top: 14px;
+    }
+
+    .best-window-badge {
+      color: #fff;
+      font-size: 0.63rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .best-window-time {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--heading);
+      white-space: nowrap;
+    }
+
+    .best-window-stars { font-size: 0.85rem; letter-spacing: 1px; }
+
+    .best-window-desc { font-size: 0.76rem; color: var(--muted); }
+
+    .no-window { font-size: 0.8rem; color: var(--muted); text-align: center; padding: 10px 0 2px; }
+
+    #chart-tooltip {
+      position: fixed;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--heading);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.1s;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.10);
+      z-index: 200;
+      white-space: nowrap;
+    }
+    #chart-tooltip.visible { opacity: 1; }
+    .chart-svg { cursor: crosshair; }
+
+    /* ── View-all button ── */
+    .view-all-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--teal);
+      cursor: pointer;
+      margin-top: 14px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .view-all-btn:hover { background: #e6f7f6; border-color: var(--teal); }
+
+    /* ── Sessions page ── */
+    .sessions-page-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 20px 0;
+    }
+    .sessions-page-header h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--heading);
+    }
+    .back-btn {
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--teal);
+      cursor: pointer;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+    .back-btn:hover { background: #e6f7f6; }
+
+    /* ── Landing page ── */
+    #landing-page {
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(to bottom, rgba(3,28,36,0.38) 0%, rgba(3,28,36,0.62) 100%),
+        url('20240709_Tahiti-6462.jpg') center 28% / cover no-repeat;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      z-index: 200;
+      overflow-y: auto;
+    }
+    .landing-top {
+      flex: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 24px 20px;
+      gap: 18px;
+    }
+    .landing-logo-wrap {
+      width: 331px;
+      height: 331px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .landing-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .landing-title { text-align: center; }
+    .landing-title h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.4px;
+      margin-bottom: 4px;
+    }
+    .landing-title p {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.55);
+    }
+    .landing-nav {
+      flex: 1;
+      width: 100%;
+      max-width: 480px;
+      padding: 0 20px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+    .landing-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255,255,255,0.10);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 16px;
+      padding: 15px 16px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      text-align: left;
+      width: 100%;
+      color: inherit;
+    }
+    .landing-card:hover  { background: rgba(255,255,255,0.18); transform: translateY(-1px); }
+    .landing-card:active { transform: scale(0.98); }
+    .landing-card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: rgba(255,255,255,0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #fff;
+    }
+    .landing-card-text { flex: 1; }
+    .landing-card-name {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+    .landing-card-desc { font-size: 0.73rem; color: rgba(255,255,255,0.55); }
+    .landing-card-arrow { color: rgba(255,255,255,0.35); font-size: 1rem; }
+
+    /* ── Page header (all inner pages) ── */
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 20px 18px;
+      margin-bottom: 20px;
+      border-radius: 18px;
+      background:
+        linear-gradient(to right, rgba(3,28,36,0.72) 0%, rgba(3,28,36,0.50) 55%, rgba(3,28,36,0.28) 100%),
+        url('20240709_Tahiti-6462.jpg') center 22% / cover no-repeat;
+      overflow: hidden;
+    }
+    .page-header-text { flex: 1; }
+    .page-header-text h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.2;
+    }
+    .page-header-text .page-sub {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.58);
+      margin-top: 3px;
+    }
+    .page-header .back-btn {
+      background: rgba(255,255,255,0.12);
+      border-color: rgba(255,255,255,0.25);
+      color: #fff;
+    }
+    .page-header .back-btn:hover { background: rgba(255,255,255,0.22); }
+    .page-header-logo {
+      height: 88px;
+      width: auto;
+      object-fit: contain;
+      opacity: 0.92;
+      flex-shrink: 0;
+    }
+
+    /* ── Local Expert page ── */
+    .spot-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 20px;
+      scrollbar-width: none;
+    }
+    .spot-nav::-webkit-scrollbar { display: none; }
+    .spot-nav-btn {
+      flex-shrink: 0;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--teal);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .spot-nav-btn:hover { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+    .spot-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .spot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .spot-name {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--heading);
+      line-height: 1.2;
+    }
+    .spot-sub {
+      font-size: 0.71rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .spot-badge-group { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
+    .spot-badge {
+      font-size: 0.63rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+    .spot-badge.good { background: rgba(34,197,94,0.14);  color: #15803d; }
+    .spot-badge.mid  { background: rgba(245,158,11,0.14); color: #b45309; }
+    .spot-badge.hard { background: rgba(239,68,68,0.13);  color: #b91c1c; }
+    .spot-badge.info { background: rgba(0,180,170,0.12);  color: var(--teal); }
+
+    .spot-conds {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .cond-block {
+      background: var(--input-bg);
+      border-radius: 12px;
+      padding: 10px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .cond-block-label {
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .compass-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 22px);
+      gap: 2px;
+    }
+    .compass-cell {
+      font-size: 0.5rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 3px 0;
+      border-radius: 4px;
+      background: var(--card);
+      color: var(--muted);
+      line-height: 1.2;
+    }
+    .compass-cell.on { background: var(--teal); color: #fff; }
+    .compass-dot {
+      font-size: 0.55rem;
+      text-align: center;
+      padding: 3px 0;
+      color: var(--border);
+      line-height: 1.2;
+    }
+    .cond-text-val {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--heading);
+      text-align: center;
+      line-height: 1.3;
+    }
+    .cond-text-note {
+      font-size: 0.62rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .spot-overview {
+      font-size: 0.82rem;
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0 0 12px;
+    }
+    .spot-attrs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .attr-chip {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 12px;
+    }
+    .attr-chip.good { background: rgba(34,197,94,0.11);  color: #15803d; }
+    .attr-chip.mid  { background: rgba(245,158,11,0.11); color: #b45309; }
+    .attr-chip.hard { background: rgba(239,68,68,0.10);  color: #b91c1c; }
+    .attr-chip.info { background: rgba(0,180,170,0.10);  color: var(--teal); }
+    .attr-chip.dim  { background: var(--input-bg);        color: var(--muted); }
+
+    .spot-tips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tip-box {
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.74rem;
+      line-height: 1.45;
+    }
+    .tip-box strong { display: block; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 2px; }
+    .tip-best  { background: rgba(34,197,94,0.07);  border: 1px solid rgba(34,197,94,0.2);  color: #15803d; }
+    .tip-worst { background: rgba(239,68,68,0.07);  border: 1px solid rgba(239,68,68,0.18); color: #b91c1c; }
+
+    @media (max-width: 480px) {
+      .spot-conds { grid-template-columns: repeat(2, 1fr); }
+      .spot-tips  { grid-template-columns: 1fr; }
+    }
+
+    /* ── Filter bar ── */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 5px; }
+    .filter-group label {
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .filter-select {
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      color: var(--heading);
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .filter-select:focus { outline: none; border-color: var(--teal); }
+
+    @media (max-width: 480px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .stats-top { grid-template-columns: repeat(2, 1fr); }
+      .stats-top .stat-rec-card { grid-column: span 2; }
+      .stats-bottom { grid-template-columns: repeat(2, 1fr); }
+      .swell-grid { grid-template-columns: repeat(2, 1fr); }
+      .forecast-stats { gap: 10px; }
+      .forecast-daylight { margin-left: 0; }
+    }
+
+    @media (max-height: 720px) {
+      .landing-logo-wrap { width: 220px; height: 220px; }
+      .landing-top { padding-top: 36px; }
+    }
+
+    .gs-toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--teal-dark);
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 20px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      z-index: 9999;
+      pointer-events: none;
+      transition: opacity 0.5s;
+    }
+  </style>
+</head>
+<body>
+  <div id="chart-tooltip"></div>
+  <!-- Landing page -->
+  <div id="landing-page">
+    <div class="landing-top">
+      <div class="landing-logo-wrap" id="landing-logo">
+        <img src="SBSF-LOGO_WHT.png" alt="SBSF Logo" />
+      </div>
+      <div class="landing-title">
+        <h1>South Bay Surf</h1>
+        <p>Manhattan Beach &middot; El Porto &middot; Malibu</p>
+      </div>
+    </div>
+    <nav class="landing-nav">
+      <button class="landing-card" onclick="showDashboard()">
+        <div class="landing-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 20 Q5 13 8 20 Q11 27 14 20 Q17 13 20 20"/>
+            <path d="M2 13 Q5 6  8 13 Q11 20 14 13 Q17 6  20 13"/>
+            <line x1="2" y1="5" x2="22" y2="5" stroke-dasharray="2 3"/>
+          </svg>
+        </div>
+        <div class="landing-card-text">
+          <div class="landing-card-name">Dashboard &amp; Forecast</div>
+          <div class="landing-card-desc">Conditions, surf score, today's pick</div>
+        </div>
+        <div class="landing-card-arrow">›</div>
+      </button>
+      <button class="landing-card" onclick="showLocalPage()">
+        <div class="landing-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+        </div>
+        <div class="landing-card-text">
+          <div class="landing-card-name">Local Expert</div>
+          <div class="landing-card-desc">South Bay spot guides &amp; conditions</div>
+        </div>
+        <div class="landing-card-arrow">›</div>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Dashboard -->
+  <div class="container" id="main-page" style="display:none">
+
+    <div class="page-header">
+      <button class="back-btn" onclick="showLandingPage()">← Home</button>
+      <div class="page-header-text">
+        <h2>Dashboard</h2>
+        <div class="page-sub" id="hero-datetime"></div>
+        <p class="page-sub" id="hero-last-updated" style="margin:0"></p>
+      </div>
+      <img src="SBSF-LOGO_WHT.png" alt="SBSF" class="page-header-logo" />
+    </div>
+
+    <div class="stats stats-top">
+      <div class="stat-card stat-dual-card">
+        <div class="stat-dual-row">
+          <div class="stat-value" id="stat-week-sessions">0</div>
+          <div class="stat-label">This Week</div>
+        </div>
+        <div class="stat-dual-row">
+          <div class="stat-value-sub" id="stat-total">0</div>
+          <div class="stat-label">Total</div>
+        </div>
+      </div>
+      <div class="stat-card stat-dual-card">
+        <div class="stat-dual-row">
+          <div class="stat-value" id="stat-avg">-</div>
+          <div class="stat-label">Week Avg</div>
+        </div>
+        <div class="stat-dual-row">
+          <div class="stat-value-sub" id="stat-total-avg">-</div>
+          <div class="stat-label">All Time</div>
+        </div>
+      </div>
+      <div class="stat-card stat-rec-card" id="stat-rec">
+        <div class="stat-label">Today's Pick</div>
+        <div class="rec-loading">Loading forecast...</div>
+      </div>
+    </div>
+    <div class="stats stats-bottom">
+      <div class="stat-card stat-card-spot" onclick="openSpotMap()" title="Open in Google Maps">
+        <div class="stat-value" id="stat-spot">-</div>
+        <div class="stat-label">Fav Spot <svg width="9" height="11" viewBox="0 0 9 11" fill="currentColor" style="flex-shrink:0"><path d="M4.5 0C2.01 0 0 2.01 0 4.5c0 3.37 4.5 6.5 4.5 6.5S9 7.87 9 4.5C9 2.01 6.99 0 4.5 0zm0 6.12a1.62 1.62 0 1 1 0-3.24 1.62 1.62 0 0 1 0 3.24z"/></svg></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-board">-</div>
+        <div class="stat-label">Fav Board</div>
+      </div>
+    </div>
+
+    <div class="swell-card">
+      <div class="swell-header">
+        <div>
+          <h2>Current Conditions</h2>
+          <p class="swell-source">Open-Meteo Marine · South Bay LA</p>
+        </div>
+      </div>
+      <div id="swell-content">
+        <div class="swell-loading">Fetching conditions…</div>
+      </div>
+    </div>
+
+    <div class="forecast-card">
+      <div class="forecast-header">
+        <div>
+          <h2>Forecast</h2>
+          <p class="swell-source">Open-Meteo Marine · South Bay LA</p>
+        </div>
+        <div class="day-nav">
+          <button class="day-btn" id="day-prev" onclick="changeForecastDay(-1)">‹</button>
+          <span class="day-nav-label" id="forecast-day-label">Tomorrow</span>
+          <button class="day-btn" id="day-next" onclick="changeForecastDay(1)">›</button>
+          <button class="today-btn" id="today-btn" onclick="jumpToToday()">Today</button>
+        </div>
+      </div>
+      <div class="forecast-key">
+        <span class="fkey-item"><span class="fkey-dot" style="background:#22c55e"></span>Excellent</span>
+        <span class="fkey-item"><span class="fkey-dot" style="background:#3b82f6"></span>Good</span>
+        <span class="fkey-item"><span class="fkey-dot" style="background:#f59e0b"></span>Fair</span>
+        <span class="fkey-item"><span class="fkey-dot" style="background:#ef4444"></span>Poor</span>
+      </div>
+      <div id="forecast-content">
+        <div class="swell-loading">Loading forecast…</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="container" id="local-page" style="display:none">
+    <div class="page-header">
+      <button class="back-btn" onclick="showLandingPage()">← Home</button>
+      <div class="page-header-text">
+        <h2>Local Expert</h2>
+        <div class="page-sub">South Bay spot guides &middot; conditions</div>
+      </div>
+      <img src="SBSF-LOGO_WHT.png" alt="SBSF" class="page-header-logo" />
+    </div>
+    <div class="spot-nav" id="spot-nav"></div>
+    <div id="spot-cards"></div>
+  </div>
+
+  <script>
+    (function updateClock() {
+      const el = document.getElementById('hero-datetime');
+      if (el) {
+        const now = new Date();
+        el.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+          + ' · ' + now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+      }
+      setTimeout(updateClock, 1000);
+    })();
+
+    const DATA_CACHE_KEY   = 'surf-data-v1';
+    const APPS_SCRIPT_URL  = '';
+
+    function loadDataCache() {
+      try { return JSON.parse(localStorage.getItem(DATA_CACHE_KEY)); }
+      catch { return null; }
+    }
+
+    function saveDataCache() {
+      if (!lastSwellData || !forecastCache) return;
+      try {
+        localStorage.setItem(DATA_CACHE_KEY, JSON.stringify({
+          ts: Date.now(),
+          swell: lastSwellData,
+          marine: forecastCache.marine,
+          weather: forecastCache.weather,
+          tides: forecastCache.tides,
+        }));
+      } catch {}
+    }
+
+    function sameHour(ts) {
+      const a = new Date(ts), b = new Date();
+      return a.getFullYear() === b.getFullYear()
+        && a.getMonth() === b.getMonth()
+        && a.getDate() === b.getDate()
+        && a.getHours() === b.getHours();
+    }
+
+    function updateLastUpdated(d) {
+      const el = document.getElementById('hero-last-updated');
+      if (el) el.textContent = 'Data last fetched at '
+        + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    }
+
+    let rating = 0;
+    let selectedBoard = null;
+
+    const BOARDS = [
+      { label: "5'3\" Vader",           shape: 'vader',    tip: 'Fast in the pocket, chest to head-high' },
+      { label: "5'4\" Almond Butter",   shape: 'almond',   tip: 'Best shoulder-high & under everyday surf' },
+      { label: "5'5\" Tomo Nano",       shape: 'nano',     tip: 'Punchy hollow beach break, 3-5 ft' },
+      { label: "5'6\" Vanguard",        shape: 'vanguard', tip: 'Speed machine in average to good surf, 3-6 ft' },
+      { label: "5'7\" Go Fish",         shape: 'gofish',   tip: 'Soft mushy surf, knee to head-high' },
+      { label: "5'10\" Bump 2.0",       shape: 'bump',     tip: 'South Bay all-rounder, waist to head-high' },
+      { label: "6'1\" Lost Ripper",     shape: 'ripper',   tip: 'Needs power, chest to overhead' },
+      { label: "6'1\" Stacey 6505",     shape: 'stacey',   tip: 'Step-up board, overhead-plus days' },
+      { label: "6'1\" Baked Potato",    shape: 'baked',    tip: '1-3 ft slop, pure grovel mode' },
+      { label: "7'0\" Ranchero",        shape: 'ranch',    tip: 'Mellow cruiser, long summer lines' },
+      { label: "8' Wavestorm",          shape: 'wave',     tip: 'Pure fun, any size, any mood' },
+    ];
+
+    const BOARD_PATHS = {
+      // Pointed nose, wide point pushed forward (upper half), pulled-in rails, squash tail
+      almond:  'M20,4 C24,4 30,12 30,30 C30,50 26,68 21,73 L19,73 C14,68 10,50 10,30 C10,12 16,4 20,4 Z',
+      // Pointed nose, ultra-parallel straight rails (no curve), wide square tail
+      nano:    'M20,5 C22,5 27,10 27,18 L27,60 C27,65 24,69 22,73 L18,73 C16,69 13,65 13,60 L13,18 C13,10 18,5 20,5 Z',
+      // Flat/wide truncated nose (noseless), parallel rails end-to-end, soft round tail
+      vader:   'M10,5 L30,5 L32,13 C32,22 32,38 31,55 C30,63 26,69 21,73 L19,73 C14,69 10,63 9,55 C8,38 8,22 8,13 Z',
+      // Diamond-point blunt nose, parallel rails, subtle V-notch diamond twin tail
+      vanguard:'M15,6 L20,3 L25,6 C27,10 28,18 28,38 C28,58 25,68 22,73 L20,70 L18,73 C15,68 12,58 12,38 C12,18 13,10 15,6 Z',
+      // Pointed nose, subtle hip/notch just above tail, boxy squash tail
+      ripper:  'M20,3 C22,3 27,12 27,36 C27,53 24,61 23,65 C25,68 22,72 21,73 L19,73 C18,72 15,68 17,65 C16,61 13,53 13,36 C13,12 18,3 20,3 Z',
+      // Pointed nose, outline swells wider at mid then pinches at hip (S-curve), boxy tail
+      bump:    'M20,4 C23,4 27,13 28,30 C29,40 27,46 25,50 C27,55 27,63 22,72 L18,72 C13,63 13,55 15,50 C13,46 11,40 12,30 C13,13 17,4 20,4 Z',
+      // Pointed nose, clean conventional performance outline, squash tail
+      stacey:  'M20,4 C23,4 27,14 27,37 C27,56 23,68 21,72 L19,72 C17,68 13,56 13,37 C13,14 17,4 20,4 Z',
+      // Pointed nose, wide fish body, deep swallow (fish) tail
+      gofish:  'M20,5 C26,5 32,15 34,36 C34,55 30,63 26,68 L24,74 L22,66 L18,66 L16,74 L14,68 C10,63 6,55 6,36 C8,15 14,5 20,5 Z',
+      // Rounded/blunt nose, very wide grovel body, swallow tail
+      baked:   'M14,6 C18,3 22,3 26,6 C32,10 36,20 36,40 C36,59 32,67 27,71 L24,76 L22,68 L18,68 L16,76 L13,71 C8,67 4,59 4,40 C4,20 8,10 14,6 Z',
+      // Round nose, mid-length funboard outline, pulled-in round tail
+      ranch:   'M20,5 C28,5 34,16 34,40 C34,59 28,71 20,73 C12,71 6,59 6,40 C6,16 12,5 20,5 Z',
+      // Wide round nose, widest board, egg outline, full round tail
+      wave:    'M14,6 C18,3 22,3 26,6 C34,10 38,20 38,41 C38,61 31,73 20,75 C9,73 2,61 2,41 C2,20 6,10 14,6 Z',
+    };
+
+    function splitBoardLabel(label) {
+      const idx = label.indexOf(' ');
+      if (idx === -1) return { size: '', name: label };
+      const first = label.slice(0, idx);
+      return /^\d/.test(first)
+        ? { size: first, name: label.slice(idx + 1) }
+        : { size: '', name: label };
+    }
+
+    const WHEEL_RADIUS = 185;
+    const BOARD_ANGLE  = 360 / BOARDS.length;
+    let   wheelAngle   = 0;
+    let   snapTimer    = null;
+
+    function updateWheel(animated) {
+      const drum = document.getElementById('board-picker');
+      if (!drum) return;
+      const t = animated ? 'transform 0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94)' : 'none';
+      drum.style.transition = t;
+      drum.style.transform = `rotateY(${wheelAngle}deg)`;
+      drum.querySelectorAll('.board-item').forEach((el, i) => {
+        const offset = ((i * BOARD_ANGLE + wheelAngle) % 360 + 360) % 360;
+        const norm = offset > 180 ? 360 - offset : offset;
+        const opacity = Math.pow(Math.max(0, Math.cos(norm * Math.PI / 180)), 1.5).toFixed(3);
+        el.style.transition = animated ? `border-color 0.15s, opacity 0.38s` : `border-color 0.15s, opacity 0s`;
+        el.style.opacity = opacity;
+      });
+    }
+
+    function snapWheel() {
+      const raw = -wheelAngle / BOARD_ANGLE;
+      const idx = ((Math.round(raw) % BOARDS.length) + BOARDS.length) % BOARDS.length;
+      rotateTo(idx, true);
+    }
+
+    function rotateTo(idx, animated) {
+      const target = -idx * BOARD_ANGLE;
+      let delta = ((target - wheelAngle) % 360 + 540) % 360 - 180;
+      wheelAngle += delta;
+      updateWheel(animated);
+    }
+
+    function renderBoardPicker() {
+      const picker = document.getElementById('board-picker');
+      if (!picker) return;
+      picker.innerHTML = BOARDS.map((b, i) => {
+        const { size, name } = splitBoardLabel(b.label);
+        const path = BOARD_PATHS[b.shape] || BOARD_PATHS.mid;
+        const angle = i * BOARD_ANGLE;
+        const sel   = selectedBoard === i;
+        return `<div class="board-item${sel ? ' selected' : ''}"
+            onclick="selectBoard(${i})"
+            style="transform:rotateY(${angle}deg) translateZ(${WHEEL_RADIUS}px)">
+          <div class="board-flip">
+            <div class="board-front">
+              <svg viewBox="0 0 40 80" width="22" height="44" xmlns="http://www.w3.org/2000/svg">
+                <path d="${path}" fill="currentColor" opacity="0.15"/>
+                <path d="${path}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+              </svg>
+              ${size ? `<div class="board-size">${size}</div>` : ''}
+              <div class="board-label">${escHtml(name)}</div>
+            </div>
+            <div class="board-back">
+              <div class="board-back-name">${escHtml(name)}</div>
+              <div class="board-back-tip">${escHtml(b.tip || '')}</div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+      updateWheel(false);
+    }
+
+    function selectBoard(idx) {
+      selectedBoard = selectedBoard === idx ? null : idx;
+      if (selectedBoard !== null) rotateTo(idx, true);
+      renderBoardPicker();
+    }
+
+    function initWheelInteraction() {
+      const wrap = document.querySelector('.board-picker-wrap');
+      if (!wrap) return;
+
+      let dragVelocity  = 0;   // degrees per ms, sampled on last move
+      let lastDragX     = 0;
+      let lastDragTime  = 0;
+      let momentumRaf   = null;
+
+      function cancelMomentum() {
+        if (momentumRaf) { cancelAnimationFrame(momentumRaf); momentumRaf = null; }
+        clearTimeout(snapTimer);
+      }
+
+      function startMomentum(degPerMs) {
+        // Convert to per-frame (assume ~16ms) and decay until velocity is tiny, then snap
+        let v = degPerMs * 16;
+        const FRICTION = 0.87;
+        function step() {
+          v *= FRICTION;
+          wheelAngle += v;
+          updateWheel(false);
+          if (Math.abs(v) > 0.12) {
+            momentumRaf = requestAnimationFrame(step);
+          } else {
+            momentumRaf = null;
+            snapWheel();
+          }
+        }
+        momentumRaf = requestAnimationFrame(step);
+      }
+
+      // Mouse wheel scroll
+      wrap.addEventListener('wheel', e => {
+        e.preventDefault();
+        cancelMomentum();
+        wheelAngle -= e.deltaY * 0.35;
+        updateWheel(false);
+        // Snap after a short idle; scale delay by speed so fast scrolls coast a bit longer
+        const delay = Math.abs(e.deltaY) > 40 ? 320 : 160;
+        snapTimer = setTimeout(snapWheel, delay);
+      }, { passive: false });
+
+      // Drag
+      let dragging = false, dragStartX = 0, dragStartAngle = 0;
+
+      wrap.addEventListener('mousedown', e => {
+        cancelMomentum();
+        dragging       = true;
+        dragStartX     = e.clientX;
+        dragStartAngle = wheelAngle;
+        lastDragX      = e.clientX;
+        lastDragTime   = Date.now();
+        dragVelocity   = 0;
+        wrap.style.cursor = 'grabbing';
+      });
+      window.addEventListener('mousemove', e => {
+        if (!dragging) return;
+        const now = Date.now();
+        const dt  = Math.max(1, now - lastDragTime);
+        // degrees per ms (same 0.45 scale as position mapping)
+        dragVelocity  = (e.clientX - lastDragX) * 0.45 / dt;
+        lastDragX     = e.clientX;
+        lastDragTime  = now;
+        wheelAngle = dragStartAngle + (e.clientX - dragStartX) * 0.45;
+        updateWheel(false);
+      });
+      window.addEventListener('mouseup', () => {
+        if (!dragging) return;
+        dragging = false;
+        wrap.style.cursor = 'grab';
+        // Fast release: coast with momentum; slow release: snap gently
+        if (Math.abs(dragVelocity) > 0.4) {
+          startMomentum(dragVelocity);
+        } else {
+          snapWheel();
+        }
+      });
+
+      // Touch
+      let touchStartX = 0, touchStartY = 0, touchStartAngle = 0, touchAxisLocked = null;
+      wrap.addEventListener('touchstart', e => {
+        cancelMomentum();
+        touchStartX     = e.touches[0].clientX;
+        touchStartY     = e.touches[0].clientY;
+        touchStartAngle = wheelAngle;
+        lastDragX       = e.touches[0].clientX;
+        lastDragTime    = Date.now();
+        dragVelocity    = 0;
+        touchAxisLocked = null;
+      }, { passive: true });
+      wrap.addEventListener('touchmove', e => {
+        const t  = e.touches[0];
+        const dx = t.clientX - touchStartX;
+        const dy = t.clientY - touchStartY;
+
+        // Determine axis on first move past 4px threshold
+        if (touchAxisLocked === null && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) {
+          touchAxisLocked = Math.abs(dx) >= Math.abs(dy) ? 'h' : 'v';
+        }
+        if (touchAxisLocked !== 'h') return; // vertical drag: let page scroll
+
+        e.preventDefault(); // horizontal drag: own the scroll
+        const now = Date.now();
+        const dt  = Math.max(1, now - lastDragTime);
+        dragVelocity  = (t.clientX - lastDragX) * 0.45 / dt;
+        lastDragX     = t.clientX;
+        lastDragTime  = now;
+        wheelAngle    = touchStartAngle + dx * 0.45;
+        updateWheel(false);
+      }, { passive: false });
+      wrap.addEventListener('touchend', () => {
+        if (touchAxisLocked !== 'h') return;
+        if (Math.abs(dragVelocity) > 0.4) {
+          startMomentum(dragVelocity);
+        } else {
+          snapWheel();
+        }
+      });
+    }
+
+    function getSessions() {
+      return JSON.parse(localStorage.getItem('surf-sessions') || '[]');
+    }
+
+    function saveSessions(sessions) {
+      localStorage.setItem('surf-sessions', JSON.stringify(sessions));
+    }
+
+    function extractSheetTime(isoStr) {
+      if (!isoStr) return null;
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return null;
+      // Google Sheets time-only values serialize with a 1899-12-31 base date.
+      // The UTC HH:MM is the actual time of day the user entered.
+      const h = String(d.getUTCHours()).padStart(2, '0');
+      const m = String(d.getUTCMinutes()).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function extractSheetDate(isoStr) {
+      if (!isoStr) return '';
+      // Take the YYYY-MM-DD portion directly; Sheets stores midnight local as
+      // midnight-UTC-offset, so the calendar date in the string is correct.
+      return isoStr.substring(0, 10);
+    }
+
+    function parseSwellString(str) {
+      if (!str) return null;
+      if (typeof str === 'object') return str;
+      try { return JSON.parse(str); } catch (_) {}
+      // Parse Sheets format: {wvht=0.9, period=8.8, dir=WSW, wtmp=17.8, location=...}
+      // Split on commas only when followed by "word=" so location values survive.
+      const inner = str.replace(/^\{|\}$/g, '').trim();
+      const result = {};
+      for (const token of inner.split(/,\s*(?=\w+=)/)) {
+        const eq = token.indexOf('=');
+        if (eq < 0) continue;
+        const key = token.slice(0, eq).trim();
+        const val = token.slice(eq + 1).trim();
+        const num = Number(val);
+        result[key] = isNaN(num) ? val : num;
+      }
+      return Object.keys(result).length ? result : null;
+    }
+
+    function normalizeSheetSession(raw) {
+      const timeIn = extractSheetTime(raw['Time In']);
+      return {
+        id:       Number(raw['Session ID']) || raw['Session ID'],
+        date:     extractSheetDate(raw['Date']),
+        timeIn:   timeIn,
+        timeOut:  extractSheetTime(raw['Time Out']),
+        duration: raw['Duration']          || null,
+        time:     timeIn,
+        spot:     raw['Spot / Location']   || '',
+        board:    raw['Board']             || null,
+        rating:   Number(raw['Rating'])    || 0,
+        notes:    raw['Notes']             || null,
+        swell:    parseSwellString(raw['Swell']),
+        waterTemp: raw['Water Temp'] != null ? Number(raw['Water Temp']) : null,
+      };
+    }
+
+    async function loadSessionsFromSheets() {
+      try {
+        const res  = await fetch(APPS_SCRIPT_URL);
+        const data = await res.json();
+        console.log('[Sheets] Raw response:', data);
+        if (!data.success || !Array.isArray(data.sessions)) {
+          console.warn('[Sheets] Unexpected format, keeping localStorage sessions');
+          return;
+        }
+        const normalized = data.sessions.map(normalizeSheetSession);
+        console.log('[Sheets] Normalized sessions:', normalized);
+        // Sheets is source of truth: overwrite local cache entirely.
+        saveSessions(normalized);
+        render();
+      } catch (err) {
+        console.warn('[Sheets] GET failed, using localStorage as fallback:', err);
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.createElement('div');
+      t.className   = 'gs-toast';
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => { t.style.opacity = '0'; }, 1800);
+      setTimeout(() => t.remove(), 2400);
+    }
+
+    function starsText(n) {
+      return '★'.repeat(n) + '☆'.repeat(5 - n);
+    }
+
+    function formatDate(str) {
+      const [y, m, d] = str.split('-');
+      return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function formatTime(str) {
+      const [h, m] = str.split(':').map(Number);
+      return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
+    }
+
+    function fmtHour(d) {
+      const h = d.getHours();
+      return `${h % 12 || 12}${h >= 12 ? 'pm' : 'am'}`;
+    }
+
+    function pickSpot(ft, dir, windKph, windDir) {
+      const offshore = windDir != null && windDir >= 0   && windDir <= 90;
+      const sw = dir != null && dir >= 200 && dir <= 260;
+      const s  = dir != null && dir >= 155 && dir <  200;
+
+      if (ft < 1)   return { name: 'Hermosa Beach',      why: 'forgiving break on tiny days' };
+      if (ft < 2.5) {
+        if (sw && offshore) return { name: 'El Porto',   why: 'SW swell plus offshore wind' };
+        if (sw)             return { name: 'El Porto',   why: 'picks up SW swell well' };
+        if (s)              return { name: 'Hermosa Beach', why: 'S swell feeds the beach break' };
+        return              { name: 'Manhattan Beach',   why: 'consistent peaks at this size' };
+      }
+      if (ft < 4.5) {
+        if (sw) return { name: 'El Porto',               why: 'longer rides on SW at this size' };
+        if (s)  return { name: 'Redondo Beach',          why: 'S swell hits more directly' };
+        return  { name: 'El Porto',                      why: 'handles mixed conditions well' };
+      }
+      if (sw) return { name: 'El Porto',                 why: 'north peak handles size on SW' };
+      return  { name: 'Rat Beach',                       why: 'S swell power works here' };
+    }
+
+    function pickBoard(ft, period, windDir) {
+      const offshore = windDir != null && windDir >= 0 && windDir <= 90;
+      const hollow   = period != null && period > 9 && offshore;
+
+      if (ft < 1)   return { name: "Baked Potato",    why: 'built for slop' };
+      if (ft < 1.5) return { name: "Go Fish",         why: 'glides through soft sections' };
+      if (ft < 2.5) {
+        if (hollow) return { name: "Almond Butter",   why: 'clean everyday cruiser' };
+        return      { name: "Bump 2.0",               why: 'South Bay all-rounder at this size' };
+      }
+      if (ft < 3.5) {
+        if (hollow) return { name: "Vader",           why: 'fast in the pocket' };
+        return      { name: "Vanguard",               why: 'generates speed in avg surf' };
+      }
+      if (ft < 5)   return { name: "Nano",            why: 'punchy beach break is its zone' };
+      if (ft < 7)   return { name: "Lost Ripper",     why: 'needs this much power' };
+      return        { name: "Stacey 6505",            why: 'overhead-plus step-up' };
+    }
+
+    function updateRecommendation(bestWindow, scoredHours) {
+      const el = document.getElementById('stat-rec');
+      if (!el) return;
+
+      const base = `<div class="stat-label">Today's Pick</div>`;
+
+      if (!bestWindow || bestWindow.score < 4) {
+        el.innerHTML = base + `<div class="rec-loading">Nothing great today.</div>`;
+        return;
+      }
+
+      const peak   = bestWindow.hours.reduce((a, b) => b.score > a.score ? b : a);
+      const ft     = (peak.wvht || 0) * 3.28084;
+      const spot   = pickSpot(ft, peak.dir, peak.wind?.speed, peak.wind?.dir);
+      const board  = pickBoard(ft, peak.period, peak.wind?.dir);
+      const startT = fmtHour(bestWindow.hours[0].time);
+      const endT   = fmtHour(bestWindow.hours[bestWindow.hours.length - 1].time);
+      const color  = tierColor(bestWindow.score);
+
+      el.innerHTML = base +
+        `<div class="rec-time" style="color:${color}">${startT}-${endT}</div>` +
+        `<div class="rec-spot">${spot.name}</div>` +
+        `<div class="rec-detail">${spot.why}. ${board.name}: ${board.why}.</div>`;
+    }
+
+    function openSpotMap() {
+      const spot = document.getElementById('stat-spot').textContent.trim();
+      if (!spot || spot === '-') return;
+      window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(spot), '_blank');
+    }
+
+    function render() {
+      const sessions = getSessions();
+
+      document.getElementById('stat-total').textContent = sessions.length;
+
+      const now = new Date();
+      const weekStart = new Date(now);
+      weekStart.setDate(now.getDate() - now.getDay());
+      weekStart.setHours(0, 0, 0, 0);
+
+      const weekSessions = sessions.filter(s => new Date(s.date) >= weekStart);
+      document.getElementById('stat-week-sessions').textContent = weekSessions.length;
+
+      const weekRated = weekSessions.filter(s => s.rating > 0);
+      document.getElementById('stat-avg').textContent = weekRated.length
+        ? (weekRated.reduce((s, r) => s + r.rating, 0) / weekRated.length).toFixed(1) : '-';
+
+      const allRated = sessions.filter(s => s.rating > 0);
+      document.getElementById('stat-total-avg').textContent = allRated.length
+        ? (allRated.reduce((s, r) => s + r.rating, 0) / allRated.length).toFixed(1) : '-';
+
+      if (sessions.length) {
+        const spotCnt = {};
+        sessions.forEach(s => { if (s.spot)  spotCnt[s.spot]  = (spotCnt[s.spot]  || 0) + 1; });
+        document.getElementById('stat-spot').textContent =
+          Object.keys(spotCnt).length ? Object.entries(spotCnt).sort((a, b) => b[1] - a[1])[0][0] : '-';
+
+        const boardCnt = {};
+        sessions.forEach(s => { if (s.board) boardCnt[s.board] = (boardCnt[s.board] || 0) + 1; });
+        document.getElementById('stat-board').textContent =
+          Object.keys(boardCnt).length ? Object.entries(boardCnt).sort((a, b) => b[1] - a[1])[0][0] : '-';
+      } else {
+        document.getElementById('stat-spot').textContent  = '-';
+        document.getElementById('stat-board').textContent = '-';
+      }
+
+      // Refresh log page session list if it exists in DOM
+      const allList = document.getElementById('all-sessions-list');
+      if (allList) applyFilters();
+    }
+
+    function sessionCardHtml(s) {
+      return `
+        <div class="session-card">
+          <div>
+            <div class="session-top">
+              <span class="session-spot">${escHtml(s.spot)}</span>
+              ${s.rating ? `<span class="session-stars">${starsText(s.rating)}</span>` : ''}
+            </div>
+            <div class="session-meta">
+              <span class="session-date">${formatDate(s.date)}${s.timeIn ? ' · ' + formatTime(s.timeIn) + (s.timeOut ? ' - ' + formatTime(s.timeOut) : '') : (s.time ? ' · ' + formatTime(s.time) : '')}</span>
+              ${s.duration ? `<span class="tag">${s.duration}</span>` : ''}
+              ${s.waves ? `<span class="tag">${s.waves} ft</span>` : ''}
+              ${s.board ? `<span class="tag">${escHtml(s.board)}</span>` : ''}
+            </div>
+            ${s.swell?.wvht != null ? `<div class="session-swell">Swell: ${(s.swell.wvht * 3.28084).toFixed(1)}ft${s.swell.period ? ' @ ' + Math.round(s.swell.period) + 's' : ''}${s.swell.dir ? ' ' + s.swell.dir : ''}${s.swell.wtmp != null ? ' · ' + Math.round(s.swell.wtmp * 9/5 + 32) + '°F water' : ''}</div>` : ''}
+            ${s.notes ? `<div class="session-notes">${escHtml(s.notes)}</div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // ── Local Expert ────────────────────────────────────────────
+    const SURF_SPOTS = [
+      {
+        id: 'manhattan', name: 'Manhattan Beach Pier', sub: 'Marine Street area', area: 'Manhattan Beach', type: 'Beach Break',
+        ability: 'All Levels', abilityTier: 'good',
+        vibe: 'Welcoming', vibeTier: 'good',
+        swellDirs: ['SW','W','NW'], windDirs: ['E','SE'],
+        height: 'Chest to Double Overhead', tide: 'Low - Mid', tideNote: 'Best shape at low-mid',
+        crowd: 'Moderate', crowdTier: 'mid',
+        water: 'Fair', waterTier: 'mid',
+        rating: 'Average', ratingTier: 'dim',
+        shoulder: 'Light', shoulderTier: 'good',
+        overview: 'Better-shaped peaks tend to form near the pier. Marine Street is the best south-swell option in Manhattan. Combo swells with defined sandbars unlock the spot.',
+        best: 'Mixed SW/W/NW combo swell, defined sandbars, offshore E/SE morning wind.',
+        worst: 'Pure S swell is shadowed south of the pier. Strong onshore afternoon wind.',
+        boards: ['Shortboard', 'Funboard', 'Longboard'],
+      },
+      {
+        id: 'el-porto', name: 'El Porto', sub: 'North Manhattan Beach', area: 'Manhattan Beach', type: 'Beach Break',
+        ability: 'All Levels', abilityTier: 'good',
+        vibe: 'Welcoming', vibeTier: 'good',
+        swellDirs: ['SW','W','NW'], windDirs: ['E','SE'],
+        height: 'Chest to Double Overhead', tide: 'Mid', tideNote: 'Mid tide best for shape',
+        crowd: 'Heavy', crowdTier: 'hard',
+        water: 'Fair', waterTier: 'mid',
+        rating: 'Fun', ratingTier: 'info',
+        shoulder: 'Medium', shoulderTier: 'mid',
+        overview: "South Bay's NW swell magnet. Almost always bigger than anything else in the area during winter. The key is finding the holes in the relentless closeouts. Spring sandbars and combo swells can make it machine-like.",
+        best: 'NW swell with spring sandbars, mid tide, offshore E morning wind. Gets best in winter.',
+        worst: 'Post beach-nourishment sand dumps create wall-to-wall closeouts. Pure S swell.',
+        boards: ['Shortboard', 'Fish', 'Funboard'],
+      },
+      {
+        id: 'topanga', name: 'Topanga Beach', sub: 'Topanga Canyon Point', area: 'Malibu area', type: 'Right Point Break',
+        ability: 'Intermediate+', abilityTier: 'mid',
+        vibe: 'Doable', vibeTier: 'mid',
+        swellDirs: ['S','SW','W'], windDirs: ['N','NE'],
+        height: 'Waist to Double Overhead', tide: 'Mid', tideNote: 'Medium tide best',
+        crowd: 'Moderate', crowdTier: 'mid',
+        water: 'Fair', waterTier: 'mid',
+        rating: 'Fun', ratingTier: 'info',
+        shoulder: 'Medium', shoulderTier: 'mid',
+        overview: 'Long right point at the base of Topanga Canyon. Takes any swell but shines on a big west. Workable sections with plenty of challenges. Never matches Malibu in shape but rarely empty either.',
+        best: 'Big W/SW swell, offshore N/NE morning wind, medium tide. On a good day can connect 300+ yards.',
+        worst: 'Closest pointbreak to downtown LA, so always a crowd. After rain the water quality suffers.',
+        boards: ['Longboard', 'Funboard', 'Shortboard'],
+      },
+      {
+        id: 'malibu', name: 'Malibu First Point', sub: 'Second & Third Point too', area: 'Malibu', type: 'Right Point Break',
+        ability: 'All Levels', abilityTier: 'good',
+        vibe: 'Busy', vibeTier: 'mid',
+        swellDirs: ['S','SW','W'], windDirs: ['NW','N'],
+        height: 'Waist to Double Overhead', tide: 'Mid', tideNote: 'Any tide works; mid is cleanest',
+        crowd: 'Very Heavy', crowdTier: 'hard',
+        water: 'Varies', waterTier: 'hard',
+        rating: 'Excellent', ratingTier: 'good',
+        shoulder: 'Light', shoulderTier: 'good',
+        overview: 'Three take-offs on a cobblestone point. On large swells the points connect into a quarter-mile ride. First Point is mechanical and mesmerizing. Third Point is the fastest and most aggressive. Pollution after rain is a serious concern.',
+        best: 'S/SW swell any size, offshore NW wind, medium tide. Summer is prime. Connect all three points on a big day.',
+        worst: 'After any rain: lagoon empties into the lineup and bacteria levels spike. Always crowded regardless.',
+        boards: ['Longboard', 'Funboard', 'Shortboard'],
+      },
+      {
+        id: 'pv-cove', name: 'PV Cove', sub: 'Middles & Boneyard', area: 'Palos Verdes', type: 'Reef / Point',
+        ability: 'Intermediate+', abilityTier: 'mid',
+        vibe: 'Intimidating', vibeTier: 'hard',
+        swellDirs: ['S','SW','W'], windDirs: ['E','SW'],
+        height: 'Waist to Overhead', tide: 'Mid', tideNote: 'Low tide drains the reef',
+        crowd: 'Heavy', crowdTier: 'hard',
+        water: 'Clean', waterTier: 'good',
+        rating: 'Fun', ratingTier: 'info',
+        shoulder: 'Medium', shoulderTier: 'mid',
+        overview: 'Fun lefts and rights at Middles suit longboards and funboards year-round. Inside Boneyard gets hollow and can pack a punch when S/SW swell and mid tide align.',
+        best: 'S/SW swell, mid tide, light E or SW wind. Spring sandbars improve shape significantly.',
+        worst: 'Low tide drains reef flat. NW swell rarely reaches. Localism is real.',
+        boards: ['Longboard', 'Funboard', 'Shortboard'],
+      },
+      {
+        id: 'haggertys', name: "Haggerty's", sub: 'Lower / Hags / Uppers', area: 'Palos Verdes', type: 'Left Point / Reef',
+        ability: 'Intermediate+', abilityTier: 'mid',
+        vibe: 'Intimidating', vibeTier: 'hard',
+        swellDirs: ['SW','W','NW'], windDirs: ['S','SE','E'],
+        height: 'Chest to 3x Overhead', tide: 'Any', tideNote: 'Works at all tides',
+        crowd: 'Heavy', crowdTier: 'hard',
+        water: 'Clean', waterTier: 'good',
+        rating: 'Excellent', ratingTier: 'good',
+        shoulder: 'Medium', shoulderTier: 'mid',
+        overview: "Probably the best-shaped wave in PV. Three take-off zones on a classic 100-yard left. Hag's starts at 3 ft; Uppers needs 6 ft to clear the rocks and is fast and consequential.",
+        best: 'W/WNW swell 5 ft+, mid-long period 13s+, offshore S/SE wind. Uppers is world-class at 8 ft+.',
+        worst: 'Small swell under 3 ft. Shallow rocks punish hesitation at Hags take-off zone.',
+        boards: ['Shortboard', 'Gun (Uppers)'],
+      },
+      {
+        id: 'sapphire', name: 'Sapphire Street', sub: 'Topaz Jetty', area: 'Redondo Beach', type: 'Beach / Jetty Break',
+        ability: 'All Levels', abilityTier: 'good',
+        vibe: 'Welcoming', vibeTier: 'good',
+        swellDirs: ['W','NW'], windDirs: ['E','SE','NE'],
+        height: 'Waist to Overhead', tide: 'Low - Mid', tideNote: 'Shallow sandbars south of jetty',
+        crowd: 'Moderate', crowdTier: 'mid',
+        water: 'Fair', waterTier: 'mid',
+        rating: 'Last Resort', ratingTier: 'mid',
+        shoulder: 'Medium', shoulderTier: 'mid',
+        overview: 'Marks the south end of King Harbor Marina. Only works on W/NW short to mid period swells. The submarine canyon refracts longer periods away. Completely blocked from south/summer swells.',
+        best: 'Short period W/NW swell with offshore E wind. Best option when everything else is blown out.',
+        worst: 'Any S swell (shadowed). After rain, water quality drops sharply. Long period swells miss it.',
+        boards: ['Shortboard', 'Funboard', 'Longboard', 'Fish'],
+        season: 'Winter',
+      },
+      {
+        id: 'breakwater', name: 'Redondo Breakwater', sub: 'King Harbor Wall', area: 'Redondo Beach', type: 'Left Wall / Reef',
+        ability: 'Advanced', abilityTier: 'hard',
+        vibe: 'Doable', vibeTier: 'mid',
+        swellDirs: ['SW','W','NW'], windDirs: ['E','SE','NE'],
+        height: 'Head-High to 3x Overhead', tide: 'Low', tideNote: 'Lower tide = better shape',
+        crowd: 'Moderate', crowdTier: 'mid',
+        water: 'Fair', waterTier: 'mid',
+        rating: 'Fun', ratingTier: 'info',
+        shoulder: 'Medium', shoulderTier: 'mid',
+        overview: "One of LA's few big-wave spots. Fast walled lefts refract off the jetty and can hold to 20 ft on big W swells. Entry from the breakwall is the main hazard. A storm drain directly in front makes water quality poor after rain.",
+        best: 'W/WNW swell 6 ft+, long period 13s+, low tide, offshore E wind. Thins out when it gets big.',
+        worst: 'Any rain. Timing entry off the breakwall incorrectly. Swell under 4 ft produces closeouts.',
+        boards: ['Shortboard', 'Gun', 'Bodyboard'],
+      },
+    ];
+
+    function compassHtml(active) {
+      const pts = ['NW','N','NE','W',null,'E','SW','S','SE'];
+      return pts.map(p => p === null
+        ? '<div class="compass-dot">+</div>'
+        : `<div class="compass-cell${active.includes(p) ? ' on' : ''}">${p}</div>`
+      ).join('');
+    }
+
+    function spotCardHtml(s) {
+      const vibeMap   = { good: 'good', mid: 'mid', hard: 'hard' };
+      const crowdChip = s.crowdTier === 'hard' ? 'hard' : s.crowdTier === 'mid' ? 'mid' : 'good';
+      const waterChip = s.waterTier === 'good' ? 'good' : s.waterTier === 'mid' ? 'mid' : 'hard';
+
+      return `
+        <div class="spot-card" id="spot-${s.id}">
+          <div class="spot-header">
+            <div>
+              <div class="spot-name">${s.name}</div>
+              <div class="spot-sub">${s.sub} &middot; ${s.area} &middot; ${s.type}</div>
+            </div>
+            <div class="spot-badge-group">
+              <span class="spot-badge ${s.abilityTier}">${s.ability}</span>
+              <span class="spot-badge ${s.vibeTier}">${s.vibe}</span>
+            </div>
+          </div>
+
+          <div class="spot-conds">
+            <div class="cond-block">
+              <div class="cond-block-label">Swell</div>
+              <div class="compass-grid">${compassHtml(s.swellDirs)}</div>
+            </div>
+            <div class="cond-block">
+              <div class="cond-block-label">Wind</div>
+              <div class="compass-grid">${compassHtml(s.windDirs)}</div>
+            </div>
+            <div class="cond-block">
+              <div class="cond-block-label">Height</div>
+              <div class="cond-text-val">${s.height}</div>
+            </div>
+            <div class="cond-block">
+              <div class="cond-block-label">Tide</div>
+              <div class="cond-text-val">${s.tide}</div>
+              ${s.tideNote ? `<div class="cond-text-note">${s.tideNote}</div>` : ''}
+            </div>
+          </div>
+
+          <p class="spot-overview">${s.overview}</p>
+
+          <div class="spot-attrs">
+            <span class="attr-chip ${crowdChip}">${s.crowd} Crowd</span>
+            <span class="attr-chip ${waterChip}">${s.water} Water</span>
+            <span class="attr-chip ${s.ratingTier}">${s.rating}</span>
+            <span class="attr-chip ${s.shoulderTier}">Paddle: ${s.shoulder}</span>
+            ${s.season ? `<span class="attr-chip info">Best: ${s.season}</span>` : ''}
+          </div>
+
+          <div class="spot-tips">
+            <div class="tip-box tip-best"><strong>Go when</strong>${s.best}</div>
+            <div class="tip-box tip-worst"><strong>Skip when</strong>${s.worst}</div>
+          </div>
+        </div>`;
+    }
+
+    function showLocalPage() {
+      hideAllPages();
+      document.getElementById('local-page').style.display = 'block';
+      document.getElementById('spot-nav').innerHTML = SURF_SPOTS.map(s =>
+        `<button class="spot-nav-btn" onclick="document.getElementById('spot-${s.id}').scrollIntoView({behavior:'smooth',block:'start'})">${s.name}</button>`
+      ).join('');
+      if (!document.getElementById('spot-cards').children.length) {
+        document.getElementById('spot-cards').innerHTML = SURF_SPOTS.map(spotCardHtml).join('');
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function hideAllPages() {
+      ['landing-page','main-page','local-page'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+    }
+
+    function showLandingPage() {
+      hideAllPages();
+      document.getElementById('landing-page').style.display = 'flex';
+      window.scrollTo(0, 0);
+    }
+
+    function showDashboard() {
+      hideAllPages();
+      document.getElementById('main-page').style.display = 'block';
+      window.scrollTo(0, 0);
+    }
+
+    function showMainPage() { showLandingPage(); }
+
+    function applyFilters() {
+      const sessions   = getSessions();
+      const dateFilt   = document.getElementById('filter-date').value;
+      const spotFilt   = document.getElementById('filter-spot').value;
+      const boardFilt  = document.getElementById('filter-board').value;
+      const ratingFilt = parseInt(document.getElementById('filter-rating').value);
+
+      const now = new Date();
+      let cutoff = null;
+      if (dateFilt === 'week') {
+        cutoff = new Date(now); cutoff.setDate(now.getDate() - now.getDay()); cutoff.setHours(0,0,0,0);
+      } else if (dateFilt === 'month') {
+        cutoff = new Date(now.getFullYear(), now.getMonth(), 1);
+      } else if (dateFilt === 'year') {
+        cutoff = new Date(now.getFullYear(), 0, 1);
+      }
+
+      const filtered = sessions.filter(s => {
+        if (cutoff    && new Date(s.date) < cutoff)     return false;
+        if (spotFilt  && s.spot  !== spotFilt)          return false;
+        if (boardFilt && s.board !== boardFilt)         return false;
+        if (ratingFilt > 0 && (s.rating || 0) < ratingFilt) return false;
+        return true;
+      });
+
+      const list = document.getElementById('all-sessions-list');
+      if (!list) return;
+      list.innerHTML = filtered.length
+        ? filtered.map(sessionCardHtml).join('')
+        : '<div class="empty-state">No sessions match these filters.</div>';
+    }
+
+    // ── Swell ─────────────────────────────────────────────────
+    function degToCompass(deg) {
+      const d = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+      return d[Math.round(deg / 22.5) % 16];
+    }
+
+    async function fetchSwell() {
+      const content = document.getElementById('swell-content');
+      content.innerHTML = '<div class="swell-loading">Fetching conditions…</div>';
+
+      try {
+        const [marineRes, windRes] = await Promise.all([
+          fetch('https://marine-api.open-meteo.com/v1/marine?' + new URLSearchParams({
+            latitude: '33.75', longitude: '-118.3',
+            current: 'wave_height,wave_direction,wave_period,sea_surface_temperature',
+            hourly: 'wave_height',
+            past_days: '1', forecast_days: '1',
+            timezone: 'America/Los_Angeles',
+          })),
+          fetch('https://api.open-meteo.com/v1/forecast?' + new URLSearchParams({
+            latitude: '33.75', longitude: '-118.3',
+            current: 'windspeed_10m,winddirection_10m',
+            timezone: 'America/Los_Angeles',
+          })).catch(() => null),
+        ]);
+        if (!marineRes.ok) throw new Error();
+        const marine = await marineRes.json();
+        const wind = windRes?.ok ? await windRes.json() : null;
+        lastSwellData = { marine, wind };
+        displaySwell(lastSwellData);
+        saveDataCache();
+        updateLastUpdated(new Date());
+      } catch (e) {
+        content.innerHTML = '<div class="swell-error">Could not load conditions. Check your connection and try again.</div>';
+      }
+    }
+
+    function displaySwell(data) {
+      const marine  = data.marine || data;  // handle both new { marine, wind } and old cache format
+      const windCur = data.wind?.current ?? null;
+
+      const cur = marine.current;
+      const now = Date.now();
+      const past24 = marine.hourly.time
+        .map((t, i) => ({ ms: new Date(t).getTime(), h: marine.hourly.wave_height[i] }))
+        .filter(r => r.h != null && r.ms <= now && r.ms >= now - 86400000);
+      const avg24 = past24.length
+        ? (past24.reduce((s, r) => s + r.h, 0) / past24.length * 3.28084).toFixed(1) : null;
+
+      const ht  = cur.wave_height != null ? (cur.wave_height * 3.28084).toFixed(1) + ' ft' : '-';
+      const per = cur.wave_period != null ? Math.round(cur.wave_period) + 's' : '-';
+      const dir = cur.wave_direction != null ? degToCompass(cur.wave_direction) : '-';
+      const wt  = cur.sea_surface_temperature != null
+        ? Math.round(cur.sea_surface_temperature * 9 / 5 + 32) + '°F' : '-';
+
+      const wSpd = windCur?.windspeed_10m ?? null;
+      const wDir = windCur?.winddirection_10m ?? null;
+      const windMph    = wSpd != null ? Math.round(wSpd * 0.621) : null;
+      const windSpdStr = windMph != null ? (windMph < 3 ? 'Calm' : windMph + ' mph') : '-';
+      const windDirStr = wDir != null ? degToCompass(wDir) : '-';
+
+      const updated = new Date(cur.time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+      document.getElementById('swell-content').innerHTML = `
+        <div class="swell-grid">
+          <div class="swell-stat"><div class="swell-value">${ht}</div><div class="swell-stat-label">Height</div></div>
+          <div class="swell-stat"><div class="swell-value">${per}</div><div class="swell-stat-label">Period</div></div>
+          <div class="swell-stat"><div class="swell-value">${dir}</div><div class="swell-stat-label">Swell Dir</div></div>
+          <div class="swell-stat"><div class="swell-value">${wt}</div><div class="swell-stat-label">Water Temp</div></div>
+          <div class="swell-stat"><div class="swell-value">${windSpdStr}</div><div class="swell-stat-label">Wind</div></div>
+          <div class="swell-stat"><div class="swell-value">${windDirStr}</div><div class="swell-stat-label">Wind Dir</div></div>
+        </div>
+        <div class="swell-footer">
+          <div class="swell-avg">24hr avg: <span>${avg24 != null ? avg24 + ' ft' : '-'}</span></div>
+          <div class="swell-updated">Open-Meteo · Updated ${updated}</div>
+        </div>
+      `;
+    }
+
+    // ── Forecast chart ────────────────────────────────────────
+    let forecastOffset = 0;   // 0 = today, 1 = tomorrow, -1 = yesterday, etc.
+    let forecastCache   = null;
+    let lastSwellData   = null;
+    let lastScoredHours = null;
+
+    function smoothPath(pts) {
+      if (!pts.length) return '';
+      let d = `M ${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[Math.min(pts.length - 1, i + 2)];
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = p1.y + (p2.y - p0.y) / 6;
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = p2.y - (p3.y - p1.y) / 6;
+        d += ` C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+      }
+      return d;
+    }
+
+    // ── Surf scoring (South Bay, SW-facing beach ~225°) ──────
+    function tierColor(score) {
+      if (score >= 8)   return '#22c55e';
+      if (score >= 6.5) return '#3b82f6';
+      if (score >= 5)   return '#f59e0b';
+      return '#ef4444';
+    }
+
+    function tierLabel(score) {
+      if (score >= 8)   return 'Excellent';
+      if (score >= 6.5) return 'Good';
+      if (score >= 5)   return 'Fair';
+      return 'Poor';
+    }
+
+    function scoreSurfConditions(wvht, period, swellDir, windKph, windDir, tideH, tideRange) {
+      const ft = (wvht || 0) * 3.28084;
+      const htScore = ft < 0.5 ? 0 : ft < 1 ? 3 : ft < 2 ? 7 : ft < 3.5 ? 10 : ft < 6 ? 9 : ft < 9 ? 6 : 3;
+
+      const p = period || 0;
+      const perScore = p < 6 ? 2 : p < 8 ? 5 : p < 10 ? 7 : p < 12 ? 9 : 10;
+
+      let dirScore = 5;
+      if (swellDir != null) {
+        const d = swellDir;
+        dirScore = d >= 160 && d <= 200 ? 8
+          : d > 200 && d <= 245 ? 10
+          : d > 245 && d <= 270 ? 7
+          : d > 270 && d <= 310 ? 4
+          : d > 310             ? 2
+          : d >= 130            ? 5 : 3;
+      }
+
+      let windScore = 6;
+      if (windKph != null) {
+        const offshore = windDir != null && windDir >= 0   && windDir <= 90;
+        const crossOff = windDir != null && ((windDir > 90 && windDir <= 135) || windDir >= 315);
+        const onshore  = windDir != null && windDir > 135  && windDir < 315;
+        if (windKph < 6)         windScore = 10;
+        else if (offshore)       windScore = windKph < 20 ? 9 : windKph < 35 ? 7 : 5;
+        else if (crossOff)       windScore = windKph < 15 ? 7 : 5;
+        else if (onshore)        windScore = windKph < 12 ? 4 : windKph < 22 ? 2 : 0;
+      }
+
+      let tideScore = 7;
+      if (tideH != null && tideRange > 0) {
+        tideScore = tideH < 0.5 ? 4 : tideH < 2.0 ? 9 : tideH < 3.5 ? 8 : tideH < 4.5 ? 6 : 3;
+      }
+
+      return htScore * 0.30 + perScore * 0.25 + windScore * 0.28 + dirScore * 0.10 + tideScore * 0.07;
+    }
+
+    function findBestWindow(scoredHours) {
+      if (!scoredHours.length) return null;
+      const winSize = Math.max(2, Math.min(3, Math.floor(scoredHours.length / 3)));
+      let bestAvg = -1, bestStart = 0;
+      for (let i = 0; i <= scoredHours.length - winSize; i++) {
+        const avg = scoredHours.slice(i, i + winSize).reduce((s, h) => s + h.score, 0) / winSize;
+        if (avg > bestAvg) { bestAvg = avg; bestStart = i; }
+      }
+      const slice = scoredHours.slice(bestStart, bestStart + winSize);
+      return { start: bestStart, end: bestStart + winSize - 1, score: bestAvg, hours: slice };
+    }
+
+    function updateForecastNav() {
+      const target = new Date();
+      target.setDate(target.getDate() + forecastOffset);
+      const labels = { '-2': '2 Days Ago', '-1': 'Yesterday', '0': 'Today', '1': 'Tomorrow' };
+      const label = labels[String(forecastOffset)] ||
+        target.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      document.getElementById('forecast-day-label').textContent = label;
+      document.getElementById('day-prev').disabled = forecastOffset <= -2;
+      document.getElementById('day-next').disabled = forecastOffset >= 4;
+      document.getElementById('today-btn').classList.toggle('active', forecastOffset === 0);
+    }
+
+    function jumpToToday() {
+      if (forecastOffset === 0) return;
+      forecastOffset = 0;
+      updateForecastNav();
+      if (forecastCache) displayForecast(forecastCache.marine, forecastCache.weather, forecastCache.tides);
+    }
+
+    function changeForecastDay(delta) {
+      const next = forecastOffset + delta;
+      if (next < -2 || next > 4) return;
+      forecastOffset = next;
+      updateForecastNav();
+      if (forecastCache) displayForecast(forecastCache.marine, forecastCache.weather, forecastCache.tides);
+    }
+
+    async function fetchForecast() {
+      document.getElementById('forecast-content').innerHTML =
+        '<div class="swell-loading">Loading forecast…</div>';
+      updateForecastNav();
+
+      // Date range: 2 days ago → 4 days ahead for NOAA tide API
+      const today = new Date(); today.setHours(0,0,0,0);
+      const tStart = new Date(today); tStart.setDate(tStart.getDate() - 2);
+      const tEnd   = new Date(today); tEnd.setDate(tEnd.getDate() + 4);
+      const noaaFmt = d => d.getFullYear() +
+        String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+
+      try {
+        const [marineRes, weatherRes, tideRes] = await Promise.all([
+          fetch('https://marine-api.open-meteo.com/v1/marine?' + new URLSearchParams({
+            latitude: '33.75', longitude: '-118.3',
+            hourly: 'wave_height,wave_period,wave_direction',
+            past_days: '2', forecast_days: '5',
+            timezone: 'America/Los_Angeles',
+          })),
+          fetch('https://api.open-meteo.com/v1/forecast?' + new URLSearchParams({
+            latitude: '33.75', longitude: '-118.3',
+            daily: 'sunrise,sunset',
+            hourly: 'windspeed_10m,winddirection_10m',
+            past_days: '2', forecast_days: '5',
+            timezone: 'America/Los_Angeles',
+          })),
+          fetch('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?' + new URLSearchParams({
+            begin_date: noaaFmt(tStart), end_date: noaaFmt(tEnd),
+            station: '9410660', product: 'predictions',
+            datum: 'MLLW', time_zone: 'lst_ldt',
+            interval: 'h', units: 'english',
+            application: 'surf_log', format: 'json',
+          })).catch(() => null),
+        ]);
+
+        const [marine, weather] = await Promise.all([marineRes.json(), weatherRes.json()]);
+        const tides = tideRes ? await tideRes.json().catch(() => null) : null;
+        forecastCache = { marine, weather, tides };
+        displayForecast(marine, weather, tides);
+        saveDataCache();
+        updateLastUpdated(new Date());
+      } catch (e) {
+        document.getElementById('forecast-content').innerHTML =
+          '<div class="swell-error">Could not load forecast. Check your connection and try again.</div>';
+      }
+    }
+
+    function displayForecast(marine, weather, tides) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(today);
+      target.setDate(target.getDate() + forecastOffset);
+      const targetStr = target.toISOString().split('T')[0];
+
+      const dayIdx = weather.daily.time.indexOf(targetStr);
+      if (dayIdx === -1) {
+        document.getElementById('forecast-content').innerHTML =
+          '<div class="swell-error">No data for this day.</div>';
+        return;
+      }
+
+      const sunrise = new Date(weather.daily.sunrise[dayIdx]);
+      const sunset  = new Date(weather.daily.sunset[dayIdx]);
+
+      // Wind lookup keyed by ISO time string e.g. "2026-05-07T09:00"
+      const windMap = {};
+      if (weather.hourly?.time) {
+        weather.hourly.time.forEach((t, i) => {
+          windMap[t] = {
+            speed: weather.hourly.windspeed_10m?.[i],
+            dir:   weather.hourly.winddirection_10m?.[i],
+          };
+        });
+      }
+
+      // Tide lookup: NOAA returns "2026-05-07 09:00", normalise to "2026-05-07T09:00"
+      const tideMap = {};
+      let tideRange = 0;
+      if (tides?.predictions?.length) {
+        const vals = tides.predictions.map(p => parseFloat(p.v));
+        tideRange = Math.max(...vals) - Math.min(...vals);
+        tides.predictions.forEach(p => { tideMap[p.t.replace(' ', 'T')] = parseFloat(p.v); });
+      }
+
+      const hours = marine.hourly.time
+        .map((t, i) => ({
+          timeStr: t,
+          time:    new Date(t),
+          wvht:    marine.hourly.wave_height[i],
+          period:  marine.hourly.wave_period[i],
+          dir:     marine.hourly.wave_direction[i],
+        }))
+        .filter(h => h.wvht != null && h.time >= sunrise && h.time <= sunset);
+
+      if (!hours.length) {
+        document.getElementById('forecast-content').innerHTML =
+          '<div class="swell-error">No forecast data available.</div>';
+        return;
+      }
+
+      // Score every hour
+      const scoredHours = hours.map(h => {
+        const wind  = windMap[h.timeStr] || {};
+        const tideH = tideMap[h.timeStr] ?? null;
+        const score = scoreSurfConditions(h.wvht, h.period, h.dir, wind.speed, wind.dir, tideH, tideRange);
+        return { ...h, score, wind, tideH };
+      });
+
+      lastScoredHours = scoredHours;
+      const bestWindow = findBestWindow(scoredHours);
+      if (forecastOffset === 0) updateRecommendation(bestWindow, scoredHours);
+
+      // Summary stats
+      const avgHt    = hours.reduce((s, h) => s + h.wvht, 0) / hours.length;
+      const peakHour = hours.reduce((a, b) => b.wvht > a.wvht ? b : a);
+      const withPer  = hours.filter(h => h.period);
+      const avgPer   = withPer.length ? withPer.reduce((s, h) => s + h.period, 0) / withPer.length : 0;
+
+      const windHours  = scoredHours.filter(h => h.wind?.speed != null);
+      const avgWindMph = windHours.length
+        ? Math.round(windHours.reduce((s, h) => s + h.wind.speed, 0) / windHours.length * 0.621) : null;
+      const noonWind   = scoredHours[Math.floor(scoredHours.length / 2)]?.wind;
+      const noonWindDir = noonWind?.dir != null ? degToCompass(noonWind.dir) : null;
+
+      // SVG chart: tide curve; fallback to wave height if NOAA data absent
+      const W = 600, H = 68, PT = 6, PB = 4;
+      const tideVals = scoredHours.map(h => h.tideH).filter(v => v != null);
+      const hasTide  = tideVals.length >= scoredHours.length * 0.5;
+
+      let pts, tideMin, tideMax;
+      if (hasTide) {
+        tideMin      = Math.min(...tideVals);
+        tideMax      = Math.max(...tideVals);
+        const tRange = tideMax - tideMin || 0.5;
+        pts = scoredHours.map((h, i) => ({
+          x: (i / (scoredHours.length - 1)) * W,
+          y: PT + (1 - ((h.tideH ?? tideMin) - tideMin) / (tRange * 1.15)) * (H - PT - PB),
+        }));
+      } else {
+        const maxHt = Math.max(...scoredHours.map(h => h.wvht));
+        pts = scoredHours.map((h, i) => ({
+          x: (i / (scoredHours.length - 1)) * W,
+          y: PT + (1 - h.wvht / (maxHt * 1.18)) * (H - PT - PB),
+        }));
+      }
+
+      const line = smoothPath(pts);
+      const area = line + ` L ${W},${H} L 0,${H} Z`;
+
+      const midYsvg   = PT + (1 - 0.5 / 1.15) * (H - PT - PB);
+      const gridLines = hasTide ? [PT, midYsvg, H - PB].map(y =>
+        `<line x1="0" y1="${y.toFixed(1)}" x2="${W}" y2="${y.toFixed(1)}" stroke="#d8ede8" stroke-width="0.6" stroke-dasharray="3,2"/>`
+      ).join('') : '';
+
+      const yAxisEl = hasTide ? (() => {
+        const tideMid = (tideMax + tideMin) / 2;
+        const fmt = v => v.toFixed(1) + "'";
+        return `<div class="chart-yaxis">
+          <span class="chart-yaxis-label" style="top:${(PT / H * 100).toFixed(1)}%">${fmt(tideMax)}</span>
+          <span class="chart-yaxis-label" style="top:${(midYsvg / H * 100).toFixed(1)}%">${fmt(tideMid)}</span>
+          <span class="chart-yaxis-label" style="top:${((H - PB) / H * 100).toFixed(1)}%">${fmt(tideMin)}</span>
+        </div>`;
+      })() : '';
+
+      // Per-hour tier color bars
+      const barW = W / scoredHours.length;
+      const tierBars = scoredHours.map((h, i) =>
+        `<rect x="${(i * barW).toFixed(1)}" y="0" width="${barW.toFixed(1)}" height="${H}" fill="${tierColor(h.score)}" opacity="0.18"/>`
+      ).join('');
+
+      // Best-window highlight: stronger band over the prime surf hours
+      let bestHighlight = '';
+      if (bestWindow && bestWindow.score >= 4) {
+        const x1 = bestWindow.start * barW;
+        const x2 = (bestWindow.end + 1) * barW;
+        const bc  = tierColor(bestWindow.score);
+        bestHighlight =
+          `<rect x="${x1.toFixed(1)}" y="0" width="${(x2-x1).toFixed(1)}" height="${H}" fill="${bc}" opacity="0.38"/>` +
+          `<line x1="${x1.toFixed(1)}" y1="0" x2="${x1.toFixed(1)}" y2="${H}" stroke="${bc}" stroke-width="1.5" opacity="0.7"/>` +
+          `<line x1="${x2.toFixed(1)}" y1="0" x2="${x2.toFixed(1)}" y2="${H}" stroke="${bc}" stroke-width="1.5" opacity="0.7"/>`;
+      }
+
+      // Time labels every 2 hours
+      const every = hours.length > 10 ? 2 : 1;
+      const labeledIdxs = scoredHours
+        .map((h, i) => ({ h, i }))
+        .filter(({ i }) => i % every === 0 || i === scoredHours.length - 1);
+
+      const timeLabels = labeledIdxs.map(({ h, i }) => {
+        const pct = ((i / (scoredHours.length - 1)) * 100).toFixed(1);
+        return `<span class="chart-time-label" style="left:${pct}%">${h.time.toLocaleTimeString('en-US', { hour: 'numeric' })}</span>`;
+      }).join('');
+
+      const windLabels = labeledIdxs.map(({ h, i }) => {
+        const wind = h.wind || {};
+        const mph  = wind.speed != null ? Math.round(wind.speed * 0.621) : null;
+        const wdir = wind.dir  != null ? degToCompass(wind.dir) : null;
+        const pct  = ((i / (scoredHours.length - 1)) * 100).toFixed(1);
+        if (mph == null) return `<span class="chart-wind-label" style="left:${pct}%;color:var(--muted)">-</span>`;
+        const offshore = wind.dir != null && wind.dir >= 0 && wind.dir <= 90;
+        const crossOff = wind.dir != null && ((wind.dir > 90 && wind.dir <= 135) || wind.dir >= 315);
+        const onshore  = wind.dir != null && wind.dir > 135 && wind.dir < 315;
+        const calm     = wind.speed < 6;
+        const color = calm     ? 'var(--teal-dark)'
+          : offshore           ? '#22c55e'
+          : crossOff           ? '#3b82f6'
+          : wind.speed > 20    ? '#ef4444'
+          : onshore            ? '#f59e0b'
+          : 'var(--muted)';
+        const label = calm ? 'Calm' : `${wdir} ${mph}`;
+        return `<span class="chart-wind-label" style="left:${pct}%;color:${color}">${label}</span>`;
+      }).join('');
+
+      const fmt = t => t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+      // Best window summary card
+      let bestWindowHtml = '<div class="no-window">No standout window today.</div>';
+      if (bestWindow && bestWindow.score >= 4) {
+        const startT = bestWindow.hours[0].time;
+        const endT   = bestWindow.hours[bestWindow.hours.length - 1].time;
+        const peak   = bestWindow.hours.reduce((a, b) => b.score > a.score ? b : a);
+        const stars  = Math.min(5, Math.round(bestWindow.score / 2));
+        const starStr = '★'.repeat(stars) + '☆'.repeat(5 - stars);
+        const qual   = tierLabel(bestWindow.score);
+        const color  = tierColor(bestWindow.score);
+
+        const mph = peak.wind?.speed != null ? Math.round(peak.wind.speed * 0.621) : null;
+        const wDir = peak.wind?.dir;
+        const offshore = wDir != null && wDir >= 0 && wDir <= 90;
+        const onshore  = wDir != null && wDir > 135 && wDir < 315;
+        const windDesc = mph == null ? '' :
+          peak.wind.speed < 6 ? 'Glassy' :
+          offshore ? `Offshore ${mph}mph` :
+          onshore  ? `Onshore ${mph}mph` :
+          `${mph}mph winds`;
+
+        const htFt  = (peak.wvht * 3.28084).toFixed(1);
+        const perStr = peak.period ? `@ ${Math.round(peak.period)}s` : '';
+        const dirStr = peak.dir != null ? degToCompass(peak.dir) : '';
+        const details = [htFt + 'ft', perStr, dirStr, windDesc].filter(Boolean).join(' · ');
+
+        bestWindowHtml = `
+          <div class="best-window">
+            <span class="best-window-badge" style="background:${color}">${qual}</span>
+            <span class="best-window-time">${fmt(startT)} – ${fmt(endT)}</span>
+            <span class="best-window-stars" style="color:${color}">${starStr}</span>
+            <span class="best-window-desc">${details}</span>
+          </div>
+        `;
+      }
+
+      document.getElementById('forecast-content').innerHTML = `
+        <div class="forecast-stats">
+          <span>Avg <strong>${(avgHt * 3.28084).toFixed(1)} ft</strong></span>
+          <span>Peak <strong>${(peakHour.wvht * 3.28084).toFixed(1)} ft</strong> at ${fmt(peakHour.time)}</span>
+          ${avgPer ? `<span>Period <strong>${Math.round(avgPer)}s</strong></span>` : ''}
+          ${avgWindMph != null ? `<span>Wind <strong>${avgWindMph}mph${noonWindDir ? ' ' + noonWindDir : ''}</strong></span>` : ''}
+          <span class="forecast-daylight">☀ ${fmt(sunrise)} – ${fmt(sunset)}</span>
+        </div>
+        <div class="chart-area">
+          ${yAxisEl}
+          <div class="chart-main">
+            <svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"
+                 onmousemove="chartHover(event)" onmouseleave="chartHoverEnd()"
+                 ontouchstart="chartTouchMove(event)" ontouchmove="chartTouchMove(event)"
+                 ontouchend="chartHoverEnd()" ontouchcancel="chartHoverEnd()">
+              <defs>
+                <linearGradient id="fcGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#00b4aa" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#00b4aa" stop-opacity="0.03"/>
+                </linearGradient>
+              </defs>
+              ${gridLines}
+              ${bestHighlight}
+              <path d="${area}" fill="url(#fcGrad)"/>
+              <path d="${line}" fill="none" stroke="#00b4aa" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <line id="chart-cursor-line" x1="0" y1="0" x2="0" y2="${H}" stroke="var(--heading)" stroke-width="1" opacity="0" pointer-events="none"/>
+              <rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>
+            </svg>
+            <div class="chart-times">${timeLabels}</div>
+            <div class="chart-wind">${windLabels}</div>
+          </div>
+        </div>
+        ${bestWindowHtml}
+      `;
+    }
+
+    async function refreshAllData() {
+      await Promise.all([fetchSwell(), fetchForecast()]);
+    }
+
+    function scheduleNextRefresh() {
+      const now = new Date();
+      const ms = (60 - now.getMinutes()) * 60000
+        - now.getSeconds() * 1000
+        - now.getMilliseconds();
+      setTimeout(async () => { await refreshAllData(); scheduleNextRefresh(); }, ms);
+    }
+
+    function scheduleMidnightRefresh() {
+      const now = new Date();
+      const midnight = new Date(now);
+      midnight.setDate(midnight.getDate() + 1);
+      midnight.setHours(0, 0, 0, 0);
+      setTimeout(async () => {
+        await refreshAllData();
+        scheduleMidnightRefresh();
+      }, midnight - now);
+    }
+
+    function chartHover(event) {
+      if (!lastScoredHours?.length) return;
+      const rect  = event.currentTarget.getBoundingClientRect();
+      const xFrac = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      const idx   = Math.min(lastScoredHours.length - 1, Math.round(xFrac * (lastScoredHours.length - 1)));
+      const h     = lastScoredHours[idx];
+      const htFt  = (h.wvht * 3.28084).toFixed(1);
+      const lbl   = h.time.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+      const tip = document.getElementById('chart-tooltip');
+      tip.textContent = `${lbl} · ${htFt} ft`;
+      tip.classList.add('visible');
+      const yOff = event._touch ? -64 : -36;
+      const offX = event.clientX + 14;
+      tip.style.left = offX + 'px';
+      tip.style.top  = (event.clientY + yOff) + 'px';
+      // Flip left if too close to right edge
+      if (offX + tip.offsetWidth > window.innerWidth - 8) {
+        tip.style.left = (event.clientX - tip.offsetWidth - 14) + 'px';
+      }
+
+      const line = document.getElementById('chart-cursor-line');
+      if (line) {
+        line.setAttribute('x1', (xFrac * 600).toFixed(1));
+        line.setAttribute('x2', (xFrac * 600).toFixed(1));
+        line.setAttribute('opacity', '0.45');
+      }
+    }
+
+    function chartTouchMove(event) {
+      if (!event.touches.length) return;
+      event.preventDefault();
+      const t = event.touches[0];
+      chartHover({ currentTarget: event.currentTarget, clientX: t.clientX, clientY: t.clientY, _touch: true });
+    }
+
+    function chartHoverEnd() {
+      document.getElementById('chart-tooltip').classList.remove('visible');
+      const line = document.getElementById('chart-cursor-line');
+      if (line) line.setAttribute('opacity', '0');
+    }
+
+    async function initData() {
+      const cache = loadDataCache();
+      if (cache && sameHour(cache.ts)) {
+        lastSwellData = cache.swell;
+        forecastCache = { marine: cache.marine, weather: cache.weather, tides: cache.tides };
+        displaySwell(lastSwellData);
+        displayForecast(forecastCache.marine, forecastCache.weather, forecastCache.tides);
+        updateLastUpdated(new Date(cache.ts));
+      } else {
+        await refreshAllData();
+      }
+      scheduleNextRefresh();
+      scheduleMidnightRefresh();
+    }
+
+    initData();
+
+    function escHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    render();
+    initWheelInteraction();
+    // Start on landing page
+    showLandingPage();
+    loadSessionsFromSheets();
+  </script>
+</body>
+</html>
